@@ -6,12 +6,30 @@ runtime + compiled app), so no system Node, npm, or build step is required.
 
 ## Install
 
+Homebrew 7 requires third-party taps to be trusted before their formulae load,
+so trust the tap once per machine:
+
 ```bash
 brew tap lizijing98/codegraph
+brew trust lizijing98/codegraph
 brew install codegraph
 
 codegraph --version
 ```
+
+### Homebrew 7 tap trust
+
+Skipping the trust step fails with:
+
+```
+Error: Refusing to load formula lizijing98/codegraph/codegraph from untrusted tap lizijing98/codegraph.
+```
+
+`brew trust lizijing98/codegraph` trusts the whole tap (all current and future
+formulae); `brew trust --formula lizijing98/codegraph/codegraph` trusts only
+this formula. Trust records live in `~/.homebrew/trust.json` (or
+`$XDG_CONFIG_HOME/homebrew/trust.json`), so they are per-user and per-machine:
+run it once on each new machine. Check the current list with `brew trust`.
 
 ## Version management
 
