@@ -33,10 +33,12 @@ class Codegraph < Formula
   end
 
   def install
-    # Each archive contains one top-level codegraph-<target>/ directory holding
-    # the vendored Node runtime, the compiled app, and bin/codegraph.
-    bundle = Dir.children(".").find { |entry| entry.start_with?("codegraph-") }
-    prefix.install Dir["#{bundle}/*"]
+    # Homebrew stages the build inside the archive's single top-level directory.
+    unless File.file?("bin/codegraph") && File.file?("node") && Dir.exist?("lib")
+      odie "Unexpected CodeGraph release layout"
+    end
+
+    prefix.install "bin", "node", "lib"
     chmod 0755, bin/"codegraph"
   end
 
