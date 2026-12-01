@@ -1,5 +1,7 @@
 # homebrew-codegraph
 
+[简体中文](README.zh-CN.md)
+
 Personal Homebrew tap for [CodeGraph](https://github.com/colbymchenry/codegraph).
 The formula installs the upstream self-contained release bundle (vendored Node
 runtime + compiled app), so no system Node, npm, or build step is required.
