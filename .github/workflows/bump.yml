@@ -1,0 +1,49 @@
+name: Bump codegraph formula
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Upstream release tag (blank = latest)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bump-codegraph-formula
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+
+      - name: Sync version and checksums
+        env:
+          TAG: ${{ github.event.inputs.tag }}
+        run: ruby scripts/bump-formula.rb
+
+      - name: Check formula syntax
+        run: ruby -c Formula/codegraph.rb
+
+      - name: Commit and push
+        run: |
+          if git diff --quiet -- Formula/codegraph.rb; then
+            echo "Formula already up to date."
+            exit 0
+          fi
+          version="$(ruby -e 'puts File.read("Formula/codegraph.rb")[/version "([^"]+)"/, 1]')"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Formula/codegraph.rb
+          git commit -m "chore: bump codegraph to v${version}"
+          git push
